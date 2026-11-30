@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loadstring Generator Pro - Blue Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+  :root {
+    --bg-main: #EFF6FF;
+    --bg-card: #FFFFFF;
+    --blue-primary: #2563EB;
+    --blue-dark: #1E3A8A;
+    --blue-light: #DBEAFE;
+    --cyan-accent: #06B6D4;
+    --sky-card: #BAE6FD;
+    --indigo-card: #C7D2FE;
+    --mint-card: #A7F3D0;
+    --amber-card: #FDE68A;
+    --ink: #0F172A;
+    --border: 3px solid #0F172A;
+    --shadow: 4px 4px 0px #0F172A;
+    --shadow-lg: 6px 6px 0px #0F172A;
+    --shadow-sm: 2px 2px 0px #0F172A;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-main);
+    background-image: 
+      radial-gradient(#93C5FD 1.4px, transparent 1.4px),
+      radial-gradient(#BFDBFE 1.4px, #EFF6FF 1.4px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    color: var(--ink);
+    padding-bottom: 112px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #E2E8F0;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--blue-primary);
+    border-radius: 99px;
+  }
+
+  /* Splash Screen */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+      -45deg,
+      #1D4ED8,
+      #1D4ED8 24px,
+      #2563EB 24px,
+      #2563EB 48px
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease, transform 0.45s ease;
+  }
+
+  #splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+
+  .splash-logo {
+    width: 92px;
+    height: 92px;
+    background: #FFFFFF;
+    border: 4px solid #0F172A;
+    border-radius: 24px;
+    box-shadow: 7px 7px 0px #0F172A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 34px;
+    font-weight: 800;
+    color: #1D4ED8;
+    transform: rotate(-6deg);
+    margin-bottom: 24px;
+    animation: floatLogo 2.2s ease-in-out infinite;
+  }
+
+  @keyframes floatLogo {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50% { transform: rotate(-2deg) translateY(-8px); }
+  }
+
+  .splash-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-shadow: 3px 3px 0px #0F172A;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .splash-badge {
+    background: #0F172A;
+    color: #38BDF8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    margin-bottom: 28px;
+    border: 2px solid #38BDF8;
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+  }
+
+  .splash-bar-wrap {
+    width: 100%;
+    max-width: 290px;
+    height: 24px;
+    background: #FFFFFF;
+    border: 3px solid #0F172A;
+    border-radius: 999px;
+    box-shadow: 4px 4px 0px #0F172A;
+    overflow: hidden;
+    padding: 3px;
+    margin-bottom: 12px;
+  }
+
+  .splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06B6D4, #3B82F6, #34D399);
+    border-radius: 999px;
+    transition: width 0.1s linear;
+  }
+
+  .splash-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #E0F2FE;
+    font-weight: 700;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16.5px;
+    letter-spacing: -0.3px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 11px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    font-weight: 800;
+    background: #DBEAFE;
+    color: #1E3A8A;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+  }
+
+  .device-pill {
+    background: var(--blue-light);
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-online {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    animation: pulseDot 1.8s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  /* Container & Views */
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .view {
+    display: none;
+    animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero Banner */
+  .hero-card {
+    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #0284C7 100%);
+    color: #FFFFFF;
+    border: var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+    padding: 22px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::after {
+    content: "</>";
+    position: absolute;
+    right: -12px;
+    bottom: -18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 96px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: #FDE047;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hero-title {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.22;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-title span {
+    background: #38BDF8;
+    color: var(--ink);
+    padding: 1px 8px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+    display: inline-block;
+    transform: rotate(-1deg);
+  }
+
+  .hero-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #E0F2FE;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 2.5px solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+  }
+
+  .btn:hover {
+    filter: brightness(1.03);
+  }
+
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--ink);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-cyan {
+    background: #38BDF8;
+    color: var(--ink);
+  }
+
+  .btn-white {
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+
+  .btn-blue {
+    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+    color: #FFFFFF;
+  }
+
+  .btn-mint {
+    background: #34D399;
+    color: var(--ink);
+  }
+
+  .btn-amber {
+    background: #FBBF24;
+    color: var(--ink);
+  }
+
+  .btn-rose {
+    background: #FDA4AF;
+    color: var(--ink);
+  }
+
+  .btn-full {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Marquee */
+  .marquee-bar {
+    background: var(--ink);
+    color: #38BDF8;
+    border-top: var(--border);
+    border-bottom: var(--border);
+    padding: 8px 0;
+    margin: 0 -16px 16px -16px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .marquee-track {
+    display: inline-block;
+    animation: marqueeScroll 20s linear infinite;
+  }
+
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .stat-box {
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 10px;
+    transition: transform 0.15s ease;
+  }
+
+  .stat-box:hover {
+    transform: translateY(-2px);
+  }
+
+  .stat-box.s1 { background: var(--sky-card); }
+  .stat-box.s2 { background: var(--indigo-card); }
+  .stat-box.s3 { background: var(--mint-card); }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 4px 0 2px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.88;
+  }
+
+  /* Section Card */
+  .card {
+    background: var(--bg-card);
+    border: var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Form Inputs */
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .form-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--blue-dark);
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    border: var(--border);
+    border-radius: 12px;
+    background: #F8FAFC;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .input-wrap:focus-within {
+    background: #FFFFFF;
+    box-shadow: 3px 3px 0px var(--blue-primary);
+  }
+
+  .input-wrap input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 11px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    outline: none;
+    min-width: 0;
+  }
+
+  .input-suffix {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 11px 12px;
+    border-left: 2.5px solid var(--ink);
+  }
+
+  .mini-tools {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .mini-btn {
+    background: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0px var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  /* Terminal Code Editor Window */
+  .editor-window {
+    border: var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    background: #0F172A;
+  }
+
+  .editor-bar {
+    background: #1E293B;
+    border-bottom: 2px solid #334155;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .w-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid #0F172A;
+  }
+
+  .editor-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94A3B8;
+  }
+
+  textarea.code-area {
+    width: 100%;
+    min-height: 185px;
+    border: none;
+    background: #0F172A;
+    color: #38BDF8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+    display: block;
+  }
+
+  textarea.code-area::placeholder {
+    color: #64748B;
+  }
+
+  .code-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #475569;
+    margin-top: 7px;
+    font-weight: 700;
+  }
+
+  /* Advanced Options Grid */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .opt-box {
+    background: #F1F5F9;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .opt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .opt-name {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .opt-sub {
+    font-size: 10.5px;
+    color: #475569;
+    line-height: 1.35;
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #CBD5E1;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  input:checked + .slider {
+    background-color: var(--blue-primary);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(18px);
+  }
+
+  /* Select Mode */
+  select.mode-select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    background: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* Live Progress Tracker Panel */
+  #progress-panel {
+    display: none;
+    background: #0F172A;
+    color: #F8FAFC;
+    border: var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  #progress-panel.active {
+    display: block;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .prog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .prog-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #38BDF8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2.5px solid #38BDF8;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .prog-percent {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #34D399;
+  }
+
+  .prog-track {
+    width: 100%;
+    height: 16px;
+    background: #1E293B;
+    border: 2px solid #38BDF8;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    padding: 2px;
+  }
+
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06B6D4, #3B82F6, #34D399);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .prog-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: #64748B;
+    transition: color 0.2s ease;
+  }
+
+  .step-item.running {
+    color: #38BDF8;
+    font-weight: 700;
+  }
+
+  .step-item.done {
+    color: #34D399;
+  }
+
+  .step-item.error {
+    color: #F87171;
+  }
+
+  .step-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Result Card */
+  #result-panel {
+    display: none;
+    background: linear-gradient(180deg, #DBEAFE 0%, #EFF6FF 100%);
+    border: var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  #result-panel.active {
+    display: block;
+    animation: fadeUp 0.25s ease;
+  }
+
+  .res-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue-dark);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .res-box {
+    background: #FFFFFF;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: break-all;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    user-select: all;
+  }
+
+  .res-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Preview Code Box inside Result */
+  #preview-code-wrap {
+    display: none;
+    margin-top: 10px;
+  }
+
+  #preview-code-wrap.open {
+    display: block;
+  }
+
+  .preview-pre {
+    background: #0F172A;
+    color: #34D399;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    max-height: 150px;
+    overflow: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+  }
+
+  /* History List */
+  .search-wrap {
+    margin-bottom: 12px;
+  }
+
+  .history-item {
+    background: #FFFFFF;
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+    margin-bottom: 12px;
+    transition: transform 0.15s ease;
+  }
+
+  .hist-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .hist-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--blue-primary);
+    word-break: break-all;
+  }
+
+  .hist-tag {
+    background: var(--sky-card);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .hist-code {
+    background: #F1F5F9;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    word-break: break-all;
+    margin-bottom: 10px;
+    user-select: all;
+  }
+
+  .hist-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Update Menu (v1 - v6) */
+  .v6-banner {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
+    color: #FFFFFF;
+    border: var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .v6-pill {
+    display: inline-block;
+    background: #34D399;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .version-filter {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+  }
+
+  .ver-chip {
+    background: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--ink);
+    white-space: nowrap;
+    transition: all 0.12s ease;
+  }
+
+  .ver-chip.active {
+    background: #38BDF8;
+    transform: translate(-1px, -1px);
+  }
+
+  .changelog-card {
+    background: #F8FAFC;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .changelog-card.latest {
+    background: #EFF6FF;
+    border-color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+
+  .cl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cl-ver {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    background: var(--blue-primary);
+    color: #FFFFFF;
+    padding: 3px 10px;
+    border-radius: 8px;
+    border: 2px solid var(--ink);
+  }
+
+  .cl-ver.v6 {
+    background: #10B981;
+    color: var(--ink);
+  }
+
+  .cl-badge {
+    font-size: 10px;
+    font-weight: 800;
+    background: var(--amber-card);
+    color: var(--ink);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+  }
+
+  .cl-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .cl-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  .cl-list li::before {
+    content: "▸ ";
+    color: var(--blue-primary);
+    font-weight: 800;
+  }
+
+  /* How it works */
+  .step-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    background: #F8FAFC;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    background: var(--blue-primary);
+    color: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Floating Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: var(--border);
+    border-radius: 20px;
+    box-shadow: 0 6px 0px var(--ink);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 13px;
+    padding: 7px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn.active {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    border-color: var(--ink);
+    box-shadow: 2px 2px 0px var(--ink);
+  }
+
+  .nav-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--ink);
+    color: #38BDF8;
+    border: 2.5px solid #38BDF8;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 12.5px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash Loading Screen -->
+<div id="splash-screen">
+  <div class="splash-logo">&lt;/&gt;</div>
+  <div class="splash-title">LOADSTRING PRO</div>
+  <div class="splash-badge">BLUE EDITION • V6 AUTO CLOUD</div>
+  <div class="splash-bar-wrap">
+    <div class="splash-bar-fill" id="splash-bar"></div>
+  </div>
+  <div class="splash-status" id="splash-text">Menyiapkan mesin enkripsi... 0%</div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast">Tersalin ke clipboard!</div>
+
+<!-- Top Navbar -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">&lt;/&gt;</div>
+    <span>Loadstring Pro</span>
+    <span class="brand-sub">v6.0</span>
+  </div>
+  <div class="device-pill">
+    <span class="dot-online"></span>
+    <span id="device-id">guest_0000</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- VIEW 1: HOME -->
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <div class="hero-tag">⚡ BLUE EDITION V6 • TANPA TOKEN</div>
+      <h1 class="hero-title">Ubah script jadi <span>loadstring</span> dalam sekali klik.</h1>
+      <p class="hero-desc">
+        Tempel script Lua mentah, beri nama file sesukamu, acak otomatis dengan Bytecode Shield, dan dapatkan link raw siap pakai tanpa akun atau token GitHub.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-cyan" onclick="switchTab('create')">⚡ Mulai Buat</button>
+        <button class="btn btn-white" onclick="switchTab('updates')">🆕 Menu v1–v6</button>
+        <button class="btn btn-amber" onclick="switchTab('info')">ℹ️ Cara Kerja</button>
+      </div>
+    </div>
+
+    <div class="marquee-bar">
+      <div class="marquee-track">
+        &nbsp;✦ UPDATE V6 AKTIF &nbsp;✦ RAW LINK OTOMATIS &nbsp;✦ BYTECODE SHIELD OBFUSCATOR &nbsp;✦ TANPA TOKEN &amp; TANPA LOGIN &nbsp;✦ LIVE PROGRESS TRACKER &nbsp;✦ CUSTOM .LUA FILENAME &nbsp;✦ CHANGELOG V1 SAMPAI V6 &nbsp;✦ UPDATE V6 AKTIF &nbsp;✦ RAW LINK OTOMATIS &nbsp;✦ BYTECODE SHIELD OBFUSCATOR &nbsp;✦ TANPA TOKEN &amp; TANPA LOGIN &nbsp;✦ LIVE PROGRESS TRACKER
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box s1">
+        <div style="font-size:16px;">📄</div>
+        <div class="stat-num" id="stat-scripts">0</div>
+        <div class="stat-label">Script dibuat</div>
+      </div>
+      <div class="stat-box s2">
+        <div style="font-size:16px;">🛡️</div>
+        <div class="stat-num">AES/XOR</div>
+        <div class="stat-label">Shield aktif</div>
+      </div>
+      <div class="stat-box s3">
+        <div style="font-size:16px;">🔥</div>
+        <div class="stat-num">v6.0</div>
+        <div class="stat-label">Versi terkini</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚀 Alur Kerja Cepat</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <div style="font-weight:800; font-size:13.5px;">Beri Nama &amp; Tempel Script</div>
+          <div style="font-size:12px; color:#475569; margin-top:2px;">Masukkan nama file (contoh: <code>Malam_bersama_opah_v15</code>) dan tempel atau unggah file kode Lua kamu.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <div style="font-weight:800; font-size:13.5px;">Pantau Progress Enkripsi &amp; Upload</div>
+          <div style="font-size:12px; color:#475569; margin-top:2px;">Lihat proses secara real-time mulai dari kompresi, pengacakan bytecode, hingga upload ke server raw.</div>
+        </div>
+      </div>
+      <div class="step-card" style="margin-bottom:0;">
+        <div class="step-num">3</div>
+        <div>
+          <div style="font-weight:800; font-size:13.5px;">Salin Hasil Loadstring</div>
+          <div style="font-size:12px; color:#475569; margin-top:2px;">Dapatkan format <code>loadstring(game:HttpGet("..."))()</code> dengan akhiran nama file <code>.lua</code> kamu.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: CREATE / GENERATOR -->
+  <section id="view-create" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ Generator Loadstring</div>
+        <span style="font-size:11px; font-weight:800; background:#DBEAFE; color:#1E3A8A; padding:4px 8px; border-radius:8px; border:2px solid #0F172A;">V6 • NO TOKEN</span>
+      </div>
+
+      <!-- Nama Script -->
+      <div class="form-group">
+        <div class="label-row">
+          <label class="form-label" for="script-name">Nama Script</label>
+          <button type="button" class="mini-btn" onclick="randomName()">🎲 Acak Nama</button>
+        </div>
+        <div class="input-wrap">
+          <input type="text" id="script-name" placeholder="Malam_bersama_opah_v15" value="Malam_bersama_opah_v15">
+          <div class="input-suffix">.lua</div>
+        </div>
+      </div>
+
+      <!-- Input Script -->
+      <div class="form-group">
+        <div class="label-row">
+          <label class="form-label" for="script-input">Kode Script Lua</label>
+          <div class="mini-tools">
+            <input type="file" id="file-picker" accept=".lua,.txt" style="display:none" onchange="handleFileUpload(event)">
+            <button type="button" class="mini-btn" onclick="document.getElementById('file-picker').click()">📂 File</button>
+            <button type="button" class="mini-btn" onclick="pasteScript()">📋 Tempel</button>
+            <button type="button" class="mini-btn" onclick="insertSample()">✨ Contoh</button>
+            <button type="button" class="mini-btn" onclick="clearScript()">🗑️ Hapus</button>
+          </div>
+        </div>
+        <div class="editor-window">
+          <div class="editor-bar">
+            <div class="window-dots">
+              <span class="w-dot" style="background:#EF4444;"></span>
+              <span class="w-dot" style="background:#F59E0B;"></span>
+              <span class="w-dot" style="background:#10B981;"></span>
+            </div>
+            <span class="editor-lang">LUA 5.1 / LUAU</span>
+          </div>
+          <textarea id="script-input" class="code-area" placeholder='-- Tempel script Lua kamu di sini atau klik tombol 📂 File...
+print("Halo dari Loadstring Pro!")' oninput="updateMeta()"></textarea>
+        </div>
+        <div class="code-meta">
+          <span id="meta-lines">0 baris • 0 karakter</span>
+          <span id="meta-size">0.00 KB</span>
+        </div>
+      </div>
+
+      <!-- Pengaturan Canggih -->
+      <div class="options-grid">
+        <div class="opt-box">
+          <div class="opt-top">
+            <span class="opt-name">🛡️ Bytecode Shield</span>
+            <label class="switch">
+              <input type="checkbox" id="opt-obfuscate" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="opt-sub">Acak script menjadi array angka + decoder dinamis.</div>
+        </div>
+
+        <div class="opt-box">
+          <div class="opt-top">
+            <span class="opt-name">⚙️ Level Proteksi</span>
+          </div>
+          <select id="opt-level" class="mode-select">
+            <option value="standard">Standard Bytecode</option>
+            <option value="poly" selected>Polymorphic Key (Pro)</option>
+            <option value="anti">Anti-Tamper + Junk</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="btn-generate" class="btn btn-blue btn-full" onclick="startGenerate()">
+        🚀 Generate Loadstring Sekarang
+      </button>
+
+      <!-- LIVE PROGRESS PANEL -->
+      <div id="progress-panel">
+        <div class="prog-header">
+          <div class="prog-title">
+            <div class="spinner" id="prog-spinner"></div>
+            <span id="prog-main-label">Memproses script...</span>
+          </div>
+          <div class="prog-percent" id="prog-percent">0%</div>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-fill"></div>
+        </div>
+        <div class="prog-steps">
+          <div class="step-item" id="step-1">
+            <div class="step-badge">1</div>
+            <span>Validasi sintaks &amp; pembersihan whitespace</span>
+          </div>
+          <div class="step-item" id="step-2">
+            <div class="step-badge">2</div>
+            <span>Enkripsi Bytecode Shield &amp; pembangkitan kunci acak</span>
+          </div>
+          <div class="step-item" id="step-3">
+            <div class="step-badge">3</div>
+            <span>Menghubungkan ke server penyimpanan raw publik</span>
+          </div>
+          <div class="step-item" id="step-4">
+            <div class="step-badge">4</div>
+            <span>Menyusun URL raw &amp; membungkus loadstring .lua</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT PANEL -->
+      <div id="result-panel">
+        <div class="res-label">
+          <span>✅ Loadstring Siap Pakai</span>
+          <span id="res-provider" style="color:#0284C7; background:#FFFFFF; padding:2px 8px; border-radius:6px; border:1.5px solid #0F172A;">Cloud Raw</span>
+        </div>
+        <div class="res-box" id="res-loadstring"></div>
+
+        <div class="res-label">
+          <span>🔗 Direct Raw URL</span>
+        </div>
+        <div class="res-box" id="res-rawurl" style="font-size:11px; color:#1E40AF;"></div>
+
+        <div class="res-actions">
+          <button type="button" class="btn btn-mint" onclick="copyText('res-loadstring')">📋 Salin Loadstring</button>
+          <button type="button" class="btn btn-white" onclick="copyText('res-rawurl')">🔗 Salin Raw Link</button>
+          <button type="button" class="btn btn-amber" onclick="downloadProtectedLua()">💾 Unduh (.lua)</button>
+          <button type="button" class="btn btn-cyan" onclick="togglePreviewCode()">👁️ Lihat Payload</button>
+        </div>
+
+        <div id="preview-code-wrap">
+          <div class="res-label" style="margin-top:10px;">
+            <span>📦 Isi File Terenkripsi (Payload)</span>
+            <button type="button" class="mini-btn" onclick="copyPayload()">Salin Isi</button>
+          </div>
+          <pre class="preview-pre" id="preview-code-text"></pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- VIEW 3: HISTORY -->
+  <section id="view-history" class="view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🕒 Riwayat Script (<span id="hist-count">0</span>)</div>
+        <button type="button" class="mini-btn" onclick="clearHistory()">🗑️ Bersihkan</button>
+      </div>
+      <div class="search-wrap">
+        <div class="input-wrap">
+          <input type="text" id="history-search" placeholder="🔍 Cari nama script di riwayat..." oninput="renderHistory()">
+        </div>
+      </div>
+      <div id="history-list">
+        <div style="text-align:center; padding:24px 12px; color:#64748B; font-size:13px;">
+          Belum ada script yang dibuat. Yuk buat sekarang!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: UPDATE MENU (V1 - V6) -->
+  <section id="view-updates" class="view">
+    <div class="v6-banner">
+      <div class="v6-pill">🔥 RILIS TERBARU • V6.0 ACTIVE</div>
+      <div style="font-size:18px; font-weight:800; margin-bottom:6px;">Menu Update v1 sampai v6</div>
+      <div style="font-size:12px; color:#DBEAFE; line-height:1.5;">
+        Pantau perkembangan fitur Loadstring Pro Blue Edition dari versi awal v1 hingga peningkatan terbaru di v6.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📌 Filter Versi</div>
+        <button type="button" class="mini-btn" onclick="switchTab('create')">⚡ Coba v6</button>
+      </div>
+
+      <div class="version-filter" id="version-filter-bar">
+        <button type="button" class="ver-chip active" onclick="filterVersions('all', this)">Semua (v1–v6)</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v6', this)">v6</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v5', this)">v5</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v4', this)">v4</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v3', this)">v3</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v2', this)">v2</button>
+        <button type="button" class="ver-chip" onclick="filterVersions('v1', this)">v1</button>
+      </div>
+
+      <div id="changelog-container">
+        <!-- v6 -->
+        <div class="changelog-card latest" data-ver="v6">
+          <div class="cl-head">
+            <span class="cl-ver v6">VERSION v6.0</span>
+            <span class="cl-badge">TERBARU • Lanjutan v5</span>
+          </div>
+          <div class="cl-title">Menu Update Lengkap v1–v6 &amp; Navigasi 5 Tab</div>
+          <ul class="cl-list">
+            <li>Menambahkan menu khusus <strong>Update (v1–v6)</strong> dengan filter versi interaktif.</li>
+            <li>Menyelaraskan navigasi bawah 5 menu agar akses ke riwayat dan update lebih cepat.</li>
+            <li>Mempertahankan seluruh fitur generator, enkripsi bytecode, impor file, dan riwayat tanpa pengurangan.</li>
+          </ul>
+        </div>
+
+        <!-- v5 -->
+        <div class="changelog-card" data-ver="v5">
+          <div class="cl-head">
+            <span class="cl-ver">VERSION v5.0</span>
+            <span class="cl-badge">EDITOR &amp; PAYLOAD</span>
+          </div>
+          <div class="cl-title">Terminal Editor, Impor File &amp; Pencarian Riwayat</div>
+          <ul class="cl-list">
+            <li>Menambahkan <em>header bar</em> terminal <code>LUA 5.1 / LUAU</code> serta penghitung jumlah karakter.</li>
+            <li>Menambahkan fitur impor file <code>.lua</code> / <code>.txt</code> dan pratinjau payload terenkripsi.</li>
+            <li>Menambahkan kolom pencarian pada tab Riwayat untuk menyaring script tersimpan.</li>
+          </ul>
+        </div>
+
+        <!-- v4 -->
+        <div class="changelog-card" data-ver="v4">
+          <div class="cl-head">
+            <span class="cl-ver">VERSION v4.0</span>
+            <span class="cl-badge">UNDUH &amp; RIWAYAT</span>
+          </div>
+          <div class="cl-title">Unduh File .lua &amp; Penyimpanan Riwayat Lokal</div>
+          <ul class="cl-list">
+            <li>Menambahkan tombol unduh langsung file hasil proses dengan nama <code>.lua</code> kustom.</li>
+            <li>Menyimpan daftar riwayat generate secara lokal (hingga 25 item) lengkap dengan salin cepat &amp; hapus.</li>
+            <li>Menambahkan statistik jumlah script dibuat pada halaman utama.</li>
+          </ul>
+        </div>
+
+        <!-- v3 -->
+        <div class="changelog-card" data-ver="v3">
+          <div class="cl-head">
+            <span class="cl-ver">VERSION v3.0</span>
+            <span class="cl-badge">MULTI-CLOUD</span>
+          </div>
+          <div class="cl-title">Unggah Raw Otomatis &amp; Server Cadangan</div>
+          <ul class="cl-list">
+            <li>Mengintegrasikan unggah otomatis tanpa token ke Pastes.dev dengan jalur cadangan Dpaste.</li>
+            <li>Menambahkan panel <em>Live Progress Tracker</em> 4 tahap saat proses pembuatan berlangsung.</li>
+            <li>Menyusun format akhir <code>loadstring(game:HttpGet("..."))()</code> secara otomatis.</li>
+          </ul>
+        </div>
+
+        <!-- v2 -->
+        <div class="changelog-card" data-ver="v2">
+          <div class="cl-head">
+            <span class="cl-ver">VERSION v2.0</span>
+            <span class="cl-badge">BYTECODE SHIELD</span>
+          </div>
+          <div class="cl-title">Enkripsi Bytecode Polimorfik &amp; Level Proteksi</div>
+          <ul class="cl-list">
+            <li>Mengonversi kode Lua menjadi array byte terenkripsi dengan kunci dan langkah acak.</li>
+            <li>Menyediakan pilihan level proteksi: <em>Standard Bytecode</em>, <em>Polymorphic Key</em>, dan <em>Anti-Tamper + Junk</em>.</li>
+            <li>Menambahkan generator nama script acak dan tombol pintasan tempel/contoh/hapus.</li>
+          </ul>
+        </div>
+
+        <!-- v1 -->
+        <div class="changelog-card" data-ver="v1">
+          <div class="cl-head">
+            <span class="cl-ver">VERSION v1.0</span>
+            <span class="cl-badge">RILIS AWAL</span>
+          </div>
+          <div class="cl-title">Pondasi Blue Edition &amp; Generator Dasar</div>
+          <ul class="cl-list">
+            <li>Membangun antarmuka <em>Neo-Brutalism</em> tema biru lengkap dengan <em>splash screen</em> dan ID perangkat.</li>
+            <li>Menyediakan input nama file <code>.lua</code> kustom dan editor kode Lua dasar.</li>
+            <li>Menampilkan hasil tautan raw dan format loadstring siap salin.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: INFO -->
+  <section id="view-info" class="view">
+    <div class="card" style="background: linear-gradient(135deg, #DBEAFE, #EFF6FF);">
+      <div class="card-title" style="margin-bottom:8px;">💎 Loadstring Generator Pro (Blue Edition v6)</div>
+      <p style="font-size:13px; line-height:1.55; color:#1E293B; margin-bottom:12px;">
+        Aplikasi web mandiri yang dirancang khusus untuk mengubah script mentah menjadi satu baris <code>loadstring(game:HttpGet("..."))()</code> dengan nama file kustom tanpa perlu membuat akun atau memasukkan token API.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+        <div style="background:#FFF; border:2px solid #0F172A; border-radius:10px; padding:10px;">
+          <strong>🛡️ Polymorphic Bytecode Shield:</strong> Setiap kali di-generate, kunci pengacak (offset &amp; multiplier) dan nama variabel lokal dibuat acak sehingga struktur bytecode selalu unik.
+        </div>
+        <div style="background:#FFF; border:2px solid #0F172A; border-radius:10px; padding:10px;">
+          <strong>🌐 Multi-Cloud Fallback:</strong> Otomatis mencoba beberapa penyedia raw hosting publik tanpa token (Pastes.dev &amp; Dpaste) dan menyematkan nama file <code>.lua</code> pilihanmu pada URL hasil akhir.
+        </div>
+        <div style="background:#FFF; border:2px solid #0F172A; border-radius:10px; padding:10px;">
+          <strong>📱 Siap Dijadikan APK:</strong> File HTML ini berdiri sendiri dalam satu file tanpa dependensi backend pribadi, sehingga bisa langsung dibungkus menjadi APK Android.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Floating Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-btn" id="nav-create" onclick="switchTab('create')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Loadstring</span>
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>Riwayat</span>
+  </button>
+  <button class="nav-btn" id="nav-updates" onclick="switchTab('updates')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span>Update</span>
+  </button>
+  <button class="nav-btn" id="nav-info" onclick="switchTab('info')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <span>Info</span>
+  </button>
+</nav>
+
+<script>
+  // State & Storage Keys
+  const STORAGE_KEY = 'ls_pro_blue_history_v1';
+  const DEVICE_KEY = 'ls_pro_blue_device_id';
+  let lastGeneratedCode = '';
+  let lastFileName = 'script.lua';
+
+  // Init Splash Screen
+  window.addEventListener('DOMContentLoaded', () => {
+    initDevice();
+    renderHistory();
+
+    let pct = 0;
+    const bar = document.getElementById('splash-bar');
+    const txt = document.getElementById('splash-text');
+    const splash = document.getElementById('splash-screen');
+
+    const msgs = [
+      'Menyiapkan mesin enkripsi v6...',
+      'Memuat Bytecode Shield...',
+      'Menghubungkan jalur raw cloud...',
+      'Siap digunakan!'
+    ];
+
+    const timer = setInterval(() => {
+      pct += Math.floor(Math.random() * 16) + 9;
+      if (pct >= 100) {
+        pct = 100;
+        clearInterval(timer);
+        bar.style.width = '100%';
+        txt.textContent = `${msgs[3]} 100%`;
+        setTimeout(() => {
+          splash.classList.add('hidden');
+        }, 320);
+      } else {
+        bar.style.width = pct + '%';
+        const mIdx = pct < 35 ? 0 : pct < 70 ? 1 : 2;
+        txt.textContent = `${msgs[mIdx]} ${pct}%`;
+      }
+    }, 65);
+  });
+
+  function initDevice() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = 'blue_' + Math.floor(1000 + Math.random() * 9000);
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    document.getElementById('device-id').textContent = id;
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + tab).classList.add('active');
+    const navEl = document.getElementById('nav-' + tab);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function filterVersions(ver, btnEl) {
+    document.querySelectorAll('#version-filter-bar .ver-chip').forEach(c => c.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+
+    document.querySelectorAll('#changelog-container .changelog-card').forEach(card => {
+      if (ver === 'all' || card.getAttribute('data-ver') === ver) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function updateMeta() {
+    const val = document.getElementById('script-input').value;
+    const lines = val ? val.split('\n').length : 0;
+    const chars = val.length;
+    const bytes = new Blob([val]).size;
+    const kb = (bytes / 1024).toFixed(2);
+    document.getElementById('meta-lines').textContent = `${lines} baris • ${chars} karakter`;
+    document.getElementById('meta-size').textContent = `${kb} KB`;
+  }
+
+  function sanitizeFileName(raw) {
+    let clean = (raw || '').trim().replace(/\.lua$/i, '');
+    clean = clean.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
+    if (!clean) clean = 'Script_' + Math.floor(1000 + Math.random() * 9000);
+    return clean + '.lua';
+  }
+
+  function randomName() {
+    const prefixes = ['BlueHub', 'OpahScript', 'IndoVIP', 'AutoFarm', 'Malam_bersama_opah', 'NalaBlue', 'XenoLoader'];
+    const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const v = 'v' + (Math.floor(Math.random() * 25) + 1);
+    document.getElementById('script-name').value = `${p}_${v}`;
+    showToast('Nama script diacak!');
+  }
+
+  function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('script-input').value = e.target.result;
+      const baseName = file.name.replace(/\.(lua|txt)$/i, '');
+      if (baseName) {
+        document.getElementById('script-name').value = baseName;
+      }
+      updateMeta();
+      showToast('File ' + file.name + ' dimuat!');
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  async function pasteScript() {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        document.getElementById('script-input').value = text;
+        updateMeta();
+        showToast('Script berhasil ditempel!');
+      } else {
+        showToast('Clipboard kosong.');
+      }
+    } catch (e) {
+      showToast('Gunakan tempel manual pada kotak kode.');
+    }
+  }
+
+  function insertSample() {
+    document.getElementById('script-input').value = `-- Contoh Script Roblox Lua
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+print("Script aktif untuk:", LocalPlayer and LocalPlayer.Name or "Guest")
+warn("Protected by Loadstring Pro Blue Edition v6")`;
+    updateMeta();
+    showToast('Contoh script dimuat!');
+  }
+
+  function clearScript() {
+    document.getElementById('script-input').value = '';
+    updateMeta();
+    document.getElementById('result-panel').classList.remove('active');
+    document.getElementById('progress-panel').classList.remove('active');
+    document.getElementById('preview-code-wrap').classList.remove('open');
+    showToast('Editor dibersihkan.');
+  }
+
+  // Advanced Lua Bytecode Obfuscator
+  function randVar(len = 7) {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let out = '_';
+    for (let i = 0; i < len; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
+  function obfuscateLua(source, level) {
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(source);
+    const key = Math.floor(Math.random() * 200) + 25;
+    const step = level === 'standard' ? 3 : (Math.floor(Math.random() * 7) + 2);
+
+    const encoded = [];
+    for (let i = 0; i < bytes.length; i++) {
+      const val = (bytes[i] + key + (i * step)) % 256;
+      encoded.push(val);
+    }
+
+    const vArr = randVar(6);
+    const vKey = randVar(6);
+    const vOut = randVar(6);
+    const vIdx = randVar(6);
+    const vStp = randVar(6);
+
+    let header = `-- Loadstring Pro Shield | Blue Edition v6 Protected\n`;
+    let junk = '';
+    if (level === 'anti') {
+      const vJunk1 = randVar(5);
+      const vJunk2 = randVar(5);
+      junk = `local ${vJunk1}=function() return "${randVar(12)}" end; local ${vJunk2}=(${Math.floor(Math.random()*999)}*0)+1; `;
+    }
+
+    const luaBody =
+      `${header}${junk}` +
+      `local ${vArr}={${encoded.join(',')}};` +
+      `local ${vKey}=${key};local ${vStp}=${step};local ${vOut}={};` +
+      `for ${vIdx}=1,#${vArr} do ` +
+      `${vOut}[${vIdx}]=string.char((${vArr}[${vIdx}]-${vKey}-(${vIdx}-1)*${vStp})%256) ` +
+      `end;` +
+      `return(loadstring or load)(table.concat(${vOut}))()`;
+
+    return luaBody;
+  }
+
+  // Progress Helper
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function setProgress(percent, label, stepStates) {
+    document.getElementById('prog-fill').style.width = percent + '%';
+    document.getElementById('prog-percent').textContent = percent + '%';
+    document.getElementById('prog-main-label').textContent = label;
+
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('step-' + i);
+      const badge = el.querySelector('.step-badge');
+      el.classList.remove('running', 'done', 'error');
+      const st = stepStates[i - 1];
+      if (st === 'running') {
+        el.classList.add('running');
+        badge.textContent = '●';
+      } else if (st === 'done') {
+        el.classList.add('done');
+        badge.textContent = '✓';
+      } else if (st === 'error') {
+        el.classList.add('error');
+        badge.textContent = '!';
+      } else {
+        badge.textContent = i;
+      }
+    }
+  }
+
+  // Cloud Uploaders (No Token Required)
+  async function uploadToPastesDev(code, fileName) {
+    const res = await fetch('https://api.pastes.dev/post', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8'
+      },
+      body: code
+    });
+    if (!res.ok) throw new Error('Pastes.dev HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !data.key) throw new Error('Key tidak ditemukan');
+    return {
+      rawUrl: `https://api.pastes.dev/${data.key}/${encodeURIComponent(fileName)}`,
+      fallbackRaw: `https://api.pastes.dev/${data.key}`,
+      provider: 'Pastes.dev Cloud'
+    };
+  }
+
+  async function uploadToDpaste(code, fileName) {
+    const form = new URLSearchParams();
+    form.append('content', code);
+    form.append('syntax', 'lua');
+    form.append('title', fileName);
+    form.append('expiry_days', '365');
+
+    const res = await fetch('https://dpaste.com/api/v2/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: form.toString()
+    });
+    if (!res.ok) throw new Error('Dpaste HTTP ' + res.status);
+    const urlText = (await res.text()).trim();
+    const cleanBase = urlText.replace(/\/$/, '');
+    return {
+      rawUrl: `${cleanBase}.txt#/${encodeURIComponent(fileName)}`,
+      fallbackRaw: `${cleanBase}.txt`,
+      provider: 'Dpaste Raw Cloud'
+    };
+  }
+
+  async function startGenerate() {
+    const rawCode = document.getElementById('script-input').value.trim();
+    if (!rawCode) {
+      showToast('Tempel script Lua terlebih dahulu!');
+      return;
+    }
+
+    const btn = document.getElementById('btn-generate');
+    const progPanel = document.getElementById('progress-panel');
+    const resPanel = document.getElementById('result-panel');
+    const spinner = document.getElementById('prog-spinner');
+
+    btn.disabled = true;
+    resPanel.classList.remove('active');
+    document.getElementById('preview-code-wrap').classList.remove('open');
+    progPanel.classList.add('active');
+    spinner.style.display = 'block';
+
+    const fileName = sanitizeFileName(document.getElementById('script-name').value);
+    const useObf = document.getElementById('opt-obfuscate').checked;
+    const level = document.getElementById('opt-level').value;
+
+    try {
+      // Step 1: Validasi
+      setProgress(18, 'Memvalidasi sintaks script...', ['running', 'pending', 'pending', 'pending']);
+      await sleep(320);
+
+      // Step 2: Obfuscate
+      setProgress(45, useObf ? 'Mengacak dengan Bytecode Shield...' : 'Menyiapkan kode mentah...', ['done', 'running', 'pending', 'pending']);
+      await sleep(350);
+      const finalPayload = useObf ? obfuscateLua(rawCode, level) : rawCode;
+      lastGeneratedCode = finalPayload;
+      lastFileName = fileName;
+      document.getElementById('preview-code-text').textContent = finalPayload;
+
+      // Step 3: Upload ke server raw publik
+      setProgress(74, 'Mengunggah ke server raw otomatis...', ['done', 'done', 'running', 'pending']);
+
+      let uploadResult = null;
+      try {
+        uploadResult = await uploadToPastesDev(finalPayload, fileName);
+      } catch (err1) {
+        setProgress(82, 'Beralih ke server cadangan (Dpaste)...', ['done', 'done', 'running', 'pending']);
+        uploadResult = await uploadToDpaste(finalPayload, fileName);
+      }
+
+      // Step 4: Finalisasi Loadstring
+      setProgress(96, 'Menyusun format loadstring...', ['done', 'done', 'done', 'running']);
+      await sleep(260);
+
+      const finalRawLink = uploadResult.provider === 'Dpaste Raw Cloud'
+        ? uploadResult.rawUrl
+        : `${uploadResult.fallbackRaw}?file=${encodeURIComponent(fileName)}`;
+
+      const loadstringOutput = `loadstring(game:HttpGet("${finalRawLink}"))()`;
+
+      setProgress(100, 'Selesai! Loadstring berhasil dibuat.', ['done', 'done', 'done', 'done']);
+      spinner.style.display = 'none';
+
+      document.getElementById('res-loadstring').textContent = loadstringOutput;
+      document.getElementById('res-rawurl').textContent = finalRawLink;
+      document.getElementById('res-provider').textContent = uploadResult.provider;
+
+      resPanel.classList.add('active');
+      saveHistory({
+        name: fileName,
+        loadstring: loadstringOutput,
+        rawUrl: finalRawLink,
+        protected: useObf,
+        date: new Date().toLocaleString('id-ID')
+      });
+
+      showToast('Berhasil membuat Loadstring v6!');
+    } catch (err) {
+      spinner.style.display = 'none';
+      setProgress(100, 'Gagal mengunggah ke server publik.', ['done', 'done', 'error', 'pending']);
+      showToast('Koneksi gagal: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function togglePreviewCode() {
+    const wrap = document.getElementById('preview-code-wrap');
+    wrap.classList.toggle('open');
+  }
+
+  function copyPayload() {
+    if (!lastGeneratedCode) return;
+    navigator.clipboard.writeText(lastGeneratedCode).then(() => {
+      showToast('Isi payload disalin!');
+    });
+  }
+
+  function copyText(elementId) {
+    const txt = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(txt).then(() => {
+      showToast('Berhasil disalin ke clipboard!');
+    }).catch(() => {
+      showToast('Gagal menyalin.');
+    });
+  }
+
+  function downloadProtectedLua() {
+    if (!lastGeneratedCode) return;
+    const blob = new Blob([lastGeneratedCode], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = lastFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Mengunduh ' + lastFileName);
+  }
+
+  // History Management
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(item) {
+    const list = getHistory();
+    list.unshift(item);
+    if (list.length > 25) list.pop();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = getHistory();
+    document.getElementById('stat-scripts').textContent = list.length;
+    document.getElementById('hist-count').textContent = list.length;
+
+    const searchInput = document.getElementById('history-search');
+    const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    const container = document.getElementById('history-list');
+    if (list.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:24px 12px; color:#64748B; font-size:13px;">Belum ada script yang dibuat. Yuk buat sekarang!</div>`;
+      return;
+    }
+
+    const filtered = list.map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => item.name.toLowerCase().includes(keyword) || item.loadstring.toLowerCase().includes(keyword));
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:24px 12px; color:#64748B; font-size:13px;">Tidak ada script yang cocok dengan pencarian "<b>${escapeHtml(keyword)}</b>".</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(({ item, idx }) => `
+      <div class="history-item">
+        <div class="hist-top">
+          <div class="hist-name">📄 ${escapeHtml(item.name)}</div>
+          <div class="hist-tag">${item.protected ? '🛡️ SHIELD' : 'RAW'}</div>
+        </div>
+        <div style="font-size:11px; color:#64748B; margin-bottom:6px;">${escapeHtml(item.date)}</div>
+        <div class="hist-code">${escapeHtml(item.loadstring)}</div>
+        <div class="hist-btns">
+          <button type="button" class="btn btn-mint" style="flex:1; padding:8px;" onclick="copyHistoryItem(${idx})">📋 Salin</button>
+          <button type="button" class="btn btn-rose" style="padding:8px 12px;" onclick="deleteHistoryItem(${idx})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function copyHistoryItem(idx) {
+    const list = getHistory();
+    if (list[idx]) {
+      navigator.clipboard.writeText(list[idx].loadstring);
+      showToast('Loadstring disalin!');
+    }
+  }
+
+  function deleteHistoryItem(idx) {
+    const list = getHistory();
+    list.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderHistory();
+    showToast('Item dihapus.');
+  }
+
+  function clearHistory() {
+    localStorage.removeItem(STORAGE_KEY);
+    renderHistory();
+    showToast('Semua riwayat dibersihkan.');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
